@@ -29,64 +29,62 @@ export default function GlassmorphismTrustHero() {
   const reduceMotion = useReducedMotion()
 
   return (
-    <section className="relative w-full overflow-hidden border-b bg-background text-foreground">
-      <div className="absolute inset-0 z-0 opacity-90" aria-hidden="true">
-        <Suspense fallback={null}>
-          <HeroFloatingCanvas />
-        </Suspense>
-      </div>
-
-      <div className="relative z-20 mx-auto flex min-h-[calc(100dvh-4rem)] sm:min-h-[calc(100vh-4rem)] w-full max-w-6xl flex-col gap-0 px-4 pt-20 pb-4 sm:px-6 md:pt-36 md:pb-8 lg:px-8">
-        {/* Centered wordmark + CTAs */}
-        <div className="flex flex-1 items-center justify-center pb-2 sm:pb-3 md:pb-4">
-          <div className="relative flex flex-col items-center justify-center space-y-3 p-4 text-center sm:p-6 md:p-8">
-
-
-            {/* div, not p: TextLoop renders block-level divs, invalid inside <p> */}
-            <div className="labmaremi-hero-fade-in labmaremi-hero-delay-100 flex flex-wrap items-baseline justify-center gap-x-1.5 text-[min(3.4vw,0.875rem)] font-semibold text-foreground/80 sm:text-lg md:text-xl">
-              Entregas
-              <TextLoop
-                className="text-left font-bold text-black [clip-path:inset(0_-100%)]"
-                interval={2.5}
-                transition={{ duration: 0.4, ease: "easeInOut" }}
-                trigger={!reduceMotion}
-              >
-                <span>inmediatas</span>
-                <span>el mismo día</span>
-                <span>en Quito</span>
-                <span>en provincias cercanas</span>
-              </TextLoop>
-            </div>
-
-            {/* No fade classes here: the h1 is the LCP element and must paint
-                immediately. The cascade around it (tagline, CTAs, marquee)
-                keeps the entrance choreography. */}
-            <div className="flex flex-col items-center gap-2 sm:flex-row sm:items-center sm:gap-4">
-              <h1 className="text-[min(9.4vw,2.25rem)] font-display font-bold leading-none text-[#0066cc] sm:text-6xl lg:text-7xl xl:text-8xl tracking-tight break-words">
-                LABMAREMI
-              </h1>
-            </div>
-
-            <div className="labmaremi-hero-fade-in labmaremi-hero-delay-400 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-3">
-              <InteractiveHoverLink
-                to="/cotizacion"
-                text="Solicitar cotización"
-                size="sm"
-                className="w-[min(52vw,195px)] sm:w-auto justify-center bg-blue-600 px-4 py-2.5 text-xs sm:text-sm sm:px-8 sm:py-6 text-white shadow-md hover:bg-blue-700 transition-colors"
-                dotClassName="left-3"
-              />
-              <InteractiveHoverLink
-                to="/catalogo"
-                text="Ver catálogo"
-                variant="outline"
-                size="sm"
-                className="w-[min(52vw,195px)] sm:w-auto justify-center border border-primary/20 bg-white px-4 py-2.5 text-xs sm:text-sm sm:px-8 sm:py-6 text-primary hover:bg-primary/5 transition-colors shadow-sm"
-                dotClassName="left-3"
-              />
-            </div>
-          </div>
+    <section className="relative flex min-h-[calc(100dvh-4rem)] w-full flex-col overflow-hidden border-b bg-background text-foreground">
+      <div className="relative flex min-h-[clamp(440px,130vw,580px)] flex-1 items-center justify-center sm:min-h-[clamp(430px,38vw,580px)] sm:pt-20">
+        <div className="absolute inset-0 z-0 opacity-90" aria-hidden="true">
+          <Suspense fallback={null}>
+            <HeroFloatingCanvas />
+          </Suspense>
         </div>
 
+        {/* Centered wordmark + CTAs */}
+        <div className="relative z-20 flex flex-col items-center justify-center space-y-3 p-4 text-center sm:p-6 md:p-8">
+          {/* div, not p: TextLoop renders block-level divs, invalid inside <p> */}
+          <div className="labmaremi-hero-fade-in labmaremi-hero-delay-100 flex flex-wrap items-baseline justify-center gap-x-1.5 text-[min(3.4vw,0.875rem)] font-semibold text-foreground/80 sm:text-lg md:text-xl">
+            Entregas
+            <TextLoop
+              className="text-left font-bold text-black [clip-path:inset(0_-100%)]"
+              interval={2.5}
+              transition={{ duration: 0.4, ease: "easeInOut" }}
+              trigger={!reduceMotion}
+            >
+              <span>inmediatas</span>
+              <span>el mismo día</span>
+              <span>en Quito</span>
+              <span>en provincias cercanas</span>
+            </TextLoop>
+          </div>
+
+          {/* No fade classes here: the h1 is the LCP element and must paint
+              immediately. The cascade around it (tagline, CTAs, marquee)
+              keeps the entrance choreography. */}
+          <div className="flex flex-col items-center gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <h1 className="text-[min(9.4vw,2.25rem)] font-display font-bold leading-none text-[#0066cc] sm:text-6xl lg:text-7xl xl:text-8xl tracking-tight break-words">
+              LABMAREMI
+            </h1>
+          </div>
+
+          <div className="labmaremi-hero-fade-in labmaremi-hero-delay-400 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-3">
+            <InteractiveHoverLink
+              to="/cotizacion"
+              text="Solicitar cotización"
+              size="sm"
+              className="w-[min(52vw,195px)] sm:w-auto justify-center bg-blue-600 px-4 py-2.5 text-xs sm:text-sm sm:px-8 sm:py-6 text-white shadow-md hover:bg-blue-700 transition-colors"
+              dotClassName="left-3"
+            />
+            <InteractiveHoverLink
+              to="/catalogo"
+              text="Ver catálogo"
+              variant="outline"
+              size="sm"
+              className="w-[min(52vw,195px)] sm:w-auto justify-center border border-primary/20 bg-white px-4 py-2.5 text-xs sm:text-sm sm:px-8 sm:py-6 text-primary hover:bg-primary/5 transition-colors shadow-sm"
+              dotClassName="left-3"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="relative z-20 mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 md:pb-8 lg:px-8">
         {/* Bottom: sector marquee panel. Shortened on mobile to make room for WhatsApp widget. */}
         <div className="labmaremi-hero-fade-in labmaremi-hero-delay-500 relative flex w-[calc(100%-4.5rem)] sm:w-full self-start flex-col justify-center overflow-hidden rounded-xl border border-slate-200 bg-white py-3 sm:py-4 shadow-sm">
           <h2 className="mb-2 px-4 text-xs font-bold tracking-wider text-muted-foreground sm:px-6 sm:text-[15px] md:px-8">
