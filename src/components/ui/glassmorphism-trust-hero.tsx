@@ -62,7 +62,7 @@ export default function GlassmorphismTrustHero() {
                 immediately. The cascade around it (tagline, CTAs, marquee)
                 keeps the entrance choreography. */}
             <div className="flex flex-col items-center gap-2 sm:flex-row sm:items-center sm:gap-4">
-              <h1 className="text-4xl font-display font-bold leading-none text-[#0066cc] sm:text-6xl lg:text-7xl xl:text-8xl tracking-tight break-words">
+              <h1 className="text-[min(9.4vw,2.25rem)] font-display font-bold leading-none text-[#0066cc] sm:text-6xl lg:text-7xl xl:text-8xl tracking-tight break-words">
                 LABMAREMI
               </h1>
             </div>
