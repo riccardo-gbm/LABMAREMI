@@ -65,7 +65,20 @@
       "permanent": true
     }
   ],
+  "functions": {
+    "api/page.ts": {
+      "includeFiles": "dist/index.html"
+    }
+  },
   "rewrites": [
+    {
+      "source": "/producto/:slug(.*)",
+      "destination": "/api/page?__view=producto&__slug=:slug"
+    },
+    {
+      "source": "/catalogo",
+      "destination": "/api/page?__view=catalogo"
+    },
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"

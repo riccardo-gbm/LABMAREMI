@@ -2,13 +2,20 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
 import App from "@/App"
-import { ProductDetailPage } from "@/lib/publicRoutes"
-import { prefetchProductDetail } from "@/lib/catalogData"
+import { CatalogPage, ProductDetailPage } from "@/lib/publicRoutes"
+import { prefetchProductDetail, seedPageData } from "@/lib/catalogData"
+import { PAGE_DATA_ID, type PageData } from "@/lib/pageData"
 import { initGoogleAnalytics } from "@/lib/googleAnalytics"
 import { PRODUCT_IMAGE_OVERRIDES } from "../generated/product-image-overrides"
 import "./index.css"
 
 initGoogleAnalytics()
+
+// Product and catalog pages arrive with their content and data already in the
+// HTML (api/page.ts). Absent in dev, on other routes, and if Supabase was down
+// when the page was built; everything below then fetches as usual.
+const embedded = document.getElementById(PAGE_DATA_ID)
+if (embedded?.textContent) seedPageData(JSON.parse(embedded.textContent) as PageData)
 
 // When direct-landing on /producto/:slug, pre-warm the route chunk, catalog
 // data query, and product image in parallel at t=0 before React mounts,
@@ -29,8 +36,19 @@ if (path.startsWith("/producto/")) {
   }
 }
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-)
+function start() {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+}
+
+// With real content on screen, wait for the route chunk: mounting sooner would
+// replace that content with the Suspense placeholder for a moment.
+if (embedded) {
+  const Page = path.startsWith("/producto/") ? ProductDetailPage : CatalogPage
+  void Page.prefetch().then(start)
+} else {
+  start()
+}

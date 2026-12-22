@@ -14,7 +14,9 @@ interface CatalogProductGridProps {
 export function CatalogProductGrid({ products }: CatalogProductGridProps) {
   return (
     <m.div layout className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      <AnimatePresence mode="popLayout">
+      {/* initial={false}: the first cards are already on screen in the HTML from
+          api/page.ts, so fading them in would make them blink. */}
+      <AnimatePresence mode="popLayout" initial={false}>
         {products.map((product, idx) => (
           <m.div
             key={product.id}

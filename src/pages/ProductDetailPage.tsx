@@ -13,7 +13,8 @@ import { ExpandableText, ExpandToggle } from "@/components/ui/expandable-text"
 import { Skeleton } from "@/components/ui/skeleton"
 import { QueryError } from "@/components/ui/query-error"
 import { ProductCard } from "@/components/catalog/ProductCard"
-import { fetchProductBySlug } from "@/lib/catalogData"
+import { fetchProductBySlug, peekProductDetail } from "@/lib/catalogData"
+import { getProductBreadcrumbs, productMetaDescription, productPageTitle, splitPresentation, splitUseBlocks } from "@/lib/pageSeo"
 import { getWhatsAppProductUrl } from "@/lib/contact"
 import { trackWhatsAppClick } from "@/lib/whatsappTracking"
 import { useAsync } from "@/hooks/useAsync"
@@ -42,11 +43,7 @@ function SpecValue({ value }: { value: string }) {
   const id = useId()
   const [expanded, setExpanded] = useState(false)
 
-  const blocks = value
-    .replace(/\r\n/g, "\n")
-    .split(/\n{2,}/)
-    .map((block) => block.replace(/\s*\n\s*/g, " ").trim())
-    .filter(Boolean)
+  const blocks = splitUseBlocks(value)
 
   if (blocks.length < 2) {
     return <ExpandableText>{blocks[0] ?? ""}</ExpandableText>
@@ -101,12 +98,7 @@ function PresentationPills({ value }: { value: string }) {
   const [expanded, setExpanded] = useState(false)
   if (!value) return null
 
-  // Options are separated by " / " (spaced). A bare slash belongs to the
-  // option itself — "c/tapa", "1/2L", "12/25/38/50cm" — and must not split.
-  const items = value
-    .split(/\s+\/\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean)
+  const items = splitPresentation(value)
 
   if (items.length === 0) return null
 
@@ -194,37 +186,6 @@ function titleFromSlug(slug: string | undefined): string {
     .join(" ")
 }
 
-/**
- * Search-result title. The old "| Suministros de Limpieza en Quito" suffix
- * misdescribed half the catalog (food containers, PPE); "al por mayor"
- * carries the B2B intent for every product and keeps most titles under the
- * ~60 characters Google shows. Shared by the loading state and the loaded
- * page so the title never changes under a crawler.
- */
-function productPageTitle(name: string): string {
-  return `${name} al por mayor en Quito | LABMAREMI`
-}
-
-const META_DESCRIPTION_SUFFIX = " Cotización para empresas en Quito."
-const META_DESCRIPTION_MAX = 155
-
-/**
- * Product copy runs 300–650 characters and Google truncates at ~155, which
- * cut off the Quito/B2B hook that used to sit at the end. Lead with the first
- * sentence (trimmed on a word boundary) and always keep the hook.
- */
-function productMetaDescription(description: string): string {
-  const budget = META_DESCRIPTION_MAX - META_DESCRIPTION_SUFFIX.length
-  const text = description.replace(/\s+/g, " ").trim()
-  const firstSentence = text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text
-  let lead = firstSentence
-  if (lead.length > budget) {
-    const cut = lead.slice(0, budget - 1)
-    lead = `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`
-  }
-  return `${lead}${META_DESCRIPTION_SUFFIX}`
-}
-
 export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>()
 
@@ -232,7 +193,11 @@ export default function ProductDetailPage() {
     () => (slug ? fetchProductBySlug(slug) : Promise.resolve(null)),
     [slug],
   )
-  const { data, loading, error, retry } = useAsync(fetcher)
+  // Content already in memory (embedded in the HTML, or cached) renders on the
+  // first pass, so a direct landing never swaps real content for a skeleton.
+  const { data, loading, error, retry } = useAsync(fetcher, undefined, () =>
+    slug ? peekProductDetail(slug) : null,
+  )
 
   // Derived from the URL, not from the fetch, so the canonical is correct the
   // moment the route mounts.
@@ -275,7 +240,7 @@ export default function ProductDetailPage() {
   }
 
   // Distinct from the error state above: the fetch succeeded, the slug just
-  // doesn't match any active product. middleware.ts already answers 404 for
+  // doesn't match any active product. api/page.ts already answers 404 for
   // these; noindex is the belt to that braces.
   if (!data) {
     return (
@@ -319,13 +284,6 @@ export default function ProductDetailPage() {
   const canonicalUrl = `https://labmaremi.com/producto/${product.slug}`
   const imageUrl = product.imageUrl ? (product.imageUrl.startsWith("http") ? product.imageUrl : `https://labmaremi.com${product.imageUrl}`) : undefined
 
-  const breadcrumbs = [
-    { name: "Inicio", url: "/" },
-    { name: "Catálogo", url: "/catalogo" },
-    { name: product.categoryName || "Categoría", url: `/catalogo?categoria=${product.categoryId}` },
-    { name: product.name, url: `/producto/${product.slug}` },
-  ]
-
   const specRows = [
     // Category is already in the badge above the title and the breadcrumb;
     // coverage is the same for every product and sits as a note under the
@@ -343,7 +301,7 @@ export default function ProductDetailPage() {
         ogType="product"
         ogImage={imageUrl}
       />
-      <JsonLd data={getBreadcrumbSchema(breadcrumbs)} id="product-breadcrumb-schema" />
+      <JsonLd data={getBreadcrumbSchema(getProductBreadcrumbs(product))} id="product-breadcrumb-schema" />
 
       <Section className="pb-0 pt-8 md:pb-0 md:pt-10">
         {/* Breadcrumb */}
