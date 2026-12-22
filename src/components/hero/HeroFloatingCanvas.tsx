@@ -11,19 +11,18 @@ import {
 
 const COMPACT_SCREEN = "(max-width: 63.99rem)";
 
-// On phones the ten centers trace an oval, with one product at each pole.
-// The side pairs frame the copy. Wider screens keep the open arch.
+// Clockwise from the lower left on both the phone oval and the wider arch.
 const images = [
-  { src: "/hero/personal-protection.webp", position: "left-[11%] top-[63%] sm:left-[16%] sm:top-[79%]", rotate: -4 },
-  { src: "/hero/food-containers.webp", position: "left-[76%] top-[82%] sm:left-[9%] sm:top-[52%]", rotate: 4 },
-  { src: "/hero/cleaning-tools.webp", position: "left-[50%] top-[11%] sm:left-[18%] sm:top-[29%]", rotate: -3 },
-  { src: "/hero/paper-hygiene.webp", position: "left-[24%] top-[19%] sm:left-[30%] sm:top-[20%]", rotate: 4 },
-  { src: "/hero/air-fresheners.webp", position: "left-[76%] top-[19%] sm:left-[43%] sm:top-[17%]", rotate: -3 },
-  { src: "/hero/packaging.webp", position: "left-[89%] top-[37%] sm:left-[57%] sm:top-[17%]", rotate: 3 },
-  { src: "/hero/alcohol-hygiene.webp", position: "left-[89%] top-[63%] sm:left-[70%] sm:top-[20%]", rotate: 5 },
-  { src: "/hero/industrial-plastics.webp", position: "left-[11%] top-[37%] sm:left-[82%] sm:top-[29%]", rotate: -4 },
-  { src: "/hero/waste-bags.webp", position: "left-[50%] top-[91%] sm:left-[91%] sm:top-[52%]", rotate: 3 },
-  { src: "/hero/industrial-cleaners.webp", position: "left-[24%] top-[82%] sm:left-[84%] sm:top-[79%]", rotate: -3 },
+  { src: "/hero/food-containers.webp", position: "left-[11%] top-[63%] sm:left-[16%] sm:top-[79%]", rotate: -4 },
+  { src: "/hero/air-fresheners.webp", position: "left-[11%] top-[37%] sm:left-[9%] sm:top-[52%]", rotate: 4 },
+  { src: "/hero/packaging.webp", position: "left-[24%] top-[19%] sm:left-[18%] sm:top-[29%]", rotate: -3 },
+  { src: "/hero/cleaning-tools.webp", position: "left-[50%] top-[11%] sm:left-[30%] sm:top-[20%]", rotate: 4 },
+  { src: "/hero/paper-hygiene.webp", position: "left-[76%] top-[19%] sm:left-[43%] sm:top-[17%]", rotate: -3 },
+  { src: "/hero/cleaning-cart.webp", position: "left-[89%] top-[37%] sm:left-[57%] sm:top-[17%]", rotate: 3 },
+  { src: "/hero/personal-protection.webp", position: "left-[89%] top-[63%] sm:left-[70%] sm:top-[20%]", rotate: 5 },
+  { src: "/hero/waste-bags.webp", position: "left-[76%] top-[82%] sm:left-[82%] sm:top-[29%]", rotate: -4 },
+  { src: "/hero/alcohol-hygiene.webp", position: "left-[50%] top-[91%] sm:left-[91%] sm:top-[52%]", rotate: 3 },
+  { src: "/hero/industrial-plastics.webp", position: "left-[24%] top-[82%] sm:left-[84%] sm:top-[79%]", rotate: -3 },
 ];
 
 /** Per-cloud drift parameters, derived once from the index. */
