@@ -9,6 +9,8 @@ import {
   type MotionValue,
 } from "framer-motion";
 
+const COMPACT_SCREEN = "(max-width: 63.99rem)";
+
 /**
  * Supplier brand logos for the lines LABMAREMI distributes, drifting around the
  * wordmark. Decorative only — the whole canvas is aria-hidden in the hero, so
@@ -104,6 +106,15 @@ export default function HeroFloatingCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 1200, height: 600 });
   const [inView, setInView] = useState(true);
+  const [compact, setCompact] = useState(() => window.matchMedia(COMPACT_SCREEN).matches);
+
+  useEffect(() => {
+    const query = window.matchMedia(COMPACT_SCREEN);
+    const sync = () => setCompact(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -131,15 +142,9 @@ export default function HeroFloatingCanvas() {
     return () => observer.disconnect();
   }, []);
 
-  const isMobileScreen = dimensions.width > 0 && dimensions.width < 640;
-
-  // Motion values are created outside the render tree (motionValue(), not
-  // useMotionValue) so a single parent rAF loop can drive all of them. Twelve
-  // components each running their own useAnimationFrame meant 36 motion-value
-  // writes per frame across twelve callbacks — a measurable share of the 192ms
-  // input delay this hero was posting on mobile.
+  // One shared animation loop drives the entire set.
   const clouds = useMemo<Cloud[]>(() => {
-    const ampScale = isMobileScreen ? 0.35 : 1.0;
+    const ampScale = compact ? 0.35 : 0.7;
     return images.map((img, index) => ({
       img,
       index,
@@ -148,7 +153,7 @@ export default function HeroFloatingCanvas() {
       rotate: motionValue(img.rotate),
       params: driftParams(index, ampScale),
     }));
-  }, [isMobileScreen]);
+  }, [compact]);
 
   const positions = useMemo(() => {
     const isMobile = dimensions.width < 640;
@@ -224,7 +229,7 @@ export default function HeroFloatingCanvas() {
 
   const reduceMotion = useReducedMotion();
   // Disable heavy blur animations on mobile to prevent GPU performance drops
-  const blobsAnimate = !reduceMotion && inView && !isMobileScreen;
+  const blobsAnimate = !reduceMotion && inView && !compact;
 
   // Cursor-follow parallax: normalized viewport position smoothed by a soft
   // spring, applied per cloud inside the shared animation frame.
