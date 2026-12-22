@@ -23,7 +23,17 @@
  * That is why a failure here degrades to an empty list instead of exiting
  * non-zero: an empty manifest is slower, never incorrect.
  *
- * READ-ONLY against the database. The only thing it writes is the .ts manifest.
+ * SECOND OUTPUT: generated/product-image-overrides.ts. src/main.tsx starts a
+ * direct-landing product's photo download at t=0, before the data query
+ * returns, by guessing <bucket>/<slug>.webp. That guess is right for almost
+ * every product; this file lists only the exceptions (photo stored under a
+ * different name, or no photo at all) so the guess never costs a wasted
+ * download on the LCP path. Kept separate from the slug list so the browser
+ * bundle doesn't carry 160 slugs and the middleware doesn't carry image URLs.
+ * Staleness is harmless here too: an unlisted mismatch just repeats the old
+ * behaviour (one wasted request, then the real photo loads normally).
+ *
+ * READ-ONLY against the database. The only things it writes are the .ts manifests.
  *
  * Run:  node scripts/generate-slug-manifest.mjs
  *       (also runs automatically as part of `npm run build`)
@@ -40,6 +50,9 @@ import { fileURLToPath } from "node:url"
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const OUT_DIR = path.join(ROOT, "generated")
 const OUT_PATH = path.join(OUT_DIR, "product-slugs.ts")
+const IMAGE_OUT_PATH = path.join(OUT_DIR, "product-image-overrides.ts")
+/** Must match the guess in src/main.tsx. */
+const IMAGE_BUCKET_PATH = "/storage/v1/object/public/product-images/"
 
 // ---------------------------------------------------------------------------
 // env — .env is optional; Vercel supplies these as real env vars
@@ -75,6 +88,26 @@ export const VALID_PRODUCT_SLUGS: readonly string[] = [${body}]
   fs.writeFileSync(OUT_PATH, contents, "utf8")
 }
 
+/** @param {Record<string, string | null>} overrides slug → real photo URL, or null for no photo */
+function writeImageOverrides(overrides) {
+  const entries = Object.entries(overrides)
+  const body = entries.length
+    ? `\n${entries.map(([slug, url]) => `  ${JSON.stringify(slug)}: ${JSON.stringify(url)},`).join("\n")}\n`
+    : ""
+  const contents = `// GENERATED FILE — do not edit by hand.
+// Produced by scripts/generate-slug-manifest.mjs, which runs during \`npm run build\`.
+//
+// Products whose photo is NOT at <product-images bucket>/<slug>.webp, mapped to
+// the real URL, or to null when the product has no photo. src/main.tsx uses
+// this to pre-warm the right image on a direct landing. A missing entry only
+// means the default guess is used.
+
+export const PRODUCT_IMAGE_OVERRIDES: Readonly<Record<string, string | null>> = {${body}}
+`
+  fs.mkdirSync(OUT_DIR, { recursive: true })
+  fs.writeFileSync(IMAGE_OUT_PATH, contents, "utf8")
+}
+
 // ---------------------------------------------------------------------------
 // main
 // ---------------------------------------------------------------------------
@@ -89,29 +122,42 @@ async function main() {
         "  The build continues; middleware.ts will confirm every slug against the database.",
     )
     write([])
+    writeImageOverrides({})
     return
   }
 
   let slugs = []
+  /** @type {Record<string, string | null>} */
+  const imageOverrides = {}
   try {
     const res = await fetch(
-      `${url}/rest/v1/products?select=slug&is_active=eq.true&order=slug.asc`,
+      `${url}/rest/v1/products?select=slug,image_url&is_active=eq.true&order=slug.asc`,
       { headers: { apikey: key, Authorization: `Bearer ${key}` } },
     )
     if (!res.ok) throw new Error(`PostgREST responded ${res.status} ${res.statusText}`)
     const rows = await res.json()
     slugs = [...new Set(rows.map((r) => r.slug).filter(Boolean))]
+    for (const r of rows) {
+      if (!r.slug) continue
+      const guess = `${url}${IMAGE_BUCKET_PATH}${r.slug}.webp`
+      if (r.image_url !== guess) imageOverrides[r.slug] = r.image_url ?? null
+    }
   } catch (err) {
     console.warn(
       `⚠ generate-slug-manifest: could not read products (${err.message}) — writing an empty manifest.\n` +
         "  The build continues; middleware.ts will confirm every slug against the database.",
     )
     write([])
+    writeImageOverrides({})
     return
   }
 
   write(slugs)
+  writeImageOverrides(imageOverrides)
   console.log(`✓ generate-slug-manifest: wrote ${slugs.length} slugs to generated/product-slugs.ts`)
+  console.log(
+    `✓ generate-slug-manifest: wrote ${Object.keys(imageOverrides).length} image overrides to generated/product-image-overrides.ts`,
+  )
 }
 
 main()
