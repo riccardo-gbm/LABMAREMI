@@ -224,6 +224,12 @@ interface RawProductDetailRow extends Omit<RawProductRow, "categories"> {
   categories: { slug: string; name: string; products: RawSiblingRow[] | null } | null
 }
 
+/** Starts the product photo download as soon as its URL is known, ahead of
+ * the React re-render that mounts the <img>, which then hits the memory cache. */
+function warmImage(url: string | null | undefined): void {
+  if (url) new Image().src = url
+}
+
 const productDetailCache = new Map<string, { data: ProductDetail | null; timestamp: number }>()
 const productDetailInFlight = new Map<string, Promise<ProductDetail | null>>()
 
@@ -292,6 +298,7 @@ export async function fetchProductBySlug(
         productDetailCache.set(slug, { data: null, timestamp: Date.now() })
         return null
       }
+      warmImage(row.image_url)
 
       // Re-attach the category to each embedded sibling so toProducts can
       // number them exactly as the full catalog would.
