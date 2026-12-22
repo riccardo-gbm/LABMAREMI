@@ -43,7 +43,7 @@ export default function GlassmorphismTrustHero() {
 
 
             {/* div, not p: TextLoop renders block-level divs, invalid inside <p> */}
-            <div className="labmaremi-hero-fade-in labmaremi-hero-delay-100 flex flex-wrap items-baseline justify-center gap-x-1.5 text-sm font-semibold text-foreground/80 sm:text-lg md:text-xl">
+            <div className="labmaremi-hero-fade-in labmaremi-hero-delay-100 flex flex-wrap items-baseline justify-center gap-x-1.5 text-[min(3.4vw,0.875rem)] font-semibold text-foreground/80 sm:text-lg md:text-xl">
               Entregas
               <TextLoop
                 className="text-left font-bold text-black [clip-path:inset(0_-100%)]"
