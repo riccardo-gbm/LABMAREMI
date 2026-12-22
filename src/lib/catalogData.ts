@@ -198,11 +198,30 @@ export interface ProductDetail {
  */
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-const PRODUCT_SELECT =
-  "id,slug,name,description,presentation,recommended_use,image_url,category_id,categories(slug,name)"
+const PRODUCT_FIELDS = "id,slug,name,description,presentation,recommended_use,image_url"
 
-interface RawProductDetailRow extends RawProductRow {
+/**
+ * The product, its category, and — embedded through that category — every
+ * active sibling ordered by name. One round trip instead of the product query
+ * followed by a sibling query, which cost a second full Supabase RTT
+ * (~450 ms measured) on the LCP path of every cold product landing.
+ */
+function productDetailQuery(slug: string): string {
+  return new URLSearchParams({
+    select: `${PRODUCT_FIELDS},category_id,categories(slug,name,products(${PRODUCT_FIELDS}))`,
+    is_active: "eq.true",
+    slug: `eq.${slug}`,
+    limit: "1",
+    "categories.products.is_active": "eq.true",
+    "categories.products.order": "name.asc",
+  }).toString()
+}
+
+type RawSiblingRow = Omit<RawProductRow, "categories">
+
+interface RawProductDetailRow extends Omit<RawProductRow, "categories"> {
   category_id: string | null
+  categories: { slug: string; name: string; products: RawSiblingRow[] | null } | null
 }
 
 const productDetailCache = new Map<string, { data: ProductDetail | null; timestamp: number }>()
@@ -233,16 +252,16 @@ function detailFromCatalog(catalog: Catalog, slug: string): ProductDetail | null
  * versión canónica".
  *
  * A position within one category only needs that one category, so the cold path
- * is now two scoped queries: the product, then its siblings ordered by name.
- * Both orderings match what the full catalog produced — it sorted by category
- * sort_order then name, and within a single category that reduces to name
- * order — so the codes and the related row are unchanged.
+ * is one scoped query: the product with its siblings embedded through its
+ * category, ordered by name. That matches what the full catalog produced — it
+ * sorted by category sort_order then name, and within a single category that
+ * reduces to name order — so the codes and the related row are unchanged.
  *
  * Three tiers, cheapest first:
  *   1. catalogCache is fresh (arrived via /catalogo) — no network at all.
  *   2. this slug was fetched or prefetched recently — no network at all.
- *   3. cold — two small queries, falling back to the full catalog if the
- *      sibling query fails, since a missing sibling list would silently
+ *   3. cold — one query, falling back to the full catalog if the embedded
+ *      sibling list is missing, since a missing sibling list would silently
  *      renumber the spec code rather than fail loudly.
  */
 export async function fetchProductBySlug(
@@ -265,10 +284,7 @@ export async function fetchProductBySlug(
       const headers = getHeaders()
       const baseUrl = import.meta.env.VITE_SUPABASE_URL
 
-      const res = await fetch(
-        `${baseUrl}/rest/v1/products?select=${PRODUCT_SELECT}&is_active=eq.true&slug=eq.${encodeURIComponent(slug)}&limit=1`,
-        { headers },
-      )
+      const res = await fetch(`${baseUrl}/rest/v1/products?${productDetailQuery(slug)}`, { headers })
       if (!res.ok) throw new Error(`HTTP error ${res.status}`)
 
       const row = ((await res.json()) as RawProductDetailRow[])[0]
@@ -277,19 +293,15 @@ export async function fetchProductBySlug(
         return null
       }
 
-      let siblings: RawProductDetailRow[] | null = null
-      if (row.category_id) {
-        const sibRes = await fetch(
-          `${baseUrl}/rest/v1/products?select=${PRODUCT_SELECT}&is_active=eq.true&category_id=eq.${encodeURIComponent(row.category_id)}&order=name.asc`,
-          { headers },
-        )
-        if (sibRes.ok) {
-          const rows = (await sibRes.json()) as RawProductDetailRow[]
-          if (rows.some((r) => r.slug === slug)) siblings = rows
-        }
-      }
+      // Re-attach the category to each embedded sibling so toProducts can
+      // number them exactly as the full catalog would.
+      const category = row.categories
+      const siblings: RawProductRow[] | null =
+        row.category_id && category?.products?.some((r) => r.slug === slug)
+          ? category.products.map((r) => ({ ...r, categories: { slug: category.slug, name: category.name } }))
+          : null
 
-      // The sibling query is what makes the code correct. Without it, fall back
+      // The sibling list is what makes the code correct. Without it, fall back
       // to the old full-catalog path rather than numbering this product "01".
       if (!siblings) {
         const detail = detailFromCatalog(await fetchCatalog(), slug)
