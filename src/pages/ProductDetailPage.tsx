@@ -157,7 +157,9 @@ function DetailSkeleton() {
 
       <Section className="pt-8 md:pt-10">
         <div className="grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-14">
-          <Card className="aspect-square overflow-hidden">
+          {/* Same phone width as the real MediaFrame, so the title and CTAs
+              don't jump up when the product replaces this placeholder. */}
+          <Card className="aspect-square overflow-hidden max-sm:mx-auto max-sm:w-3/4">
             <Skeleton className="h-full w-full rounded-none" />
           </Card>
           <div className="space-y-4">
