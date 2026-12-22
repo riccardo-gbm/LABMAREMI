@@ -38,7 +38,7 @@ function Layout() {
                     <div className="h-4 w-32 rounded bg-muted/60" />
                   </div>
                   <div className="grid gap-10 animate-pulse lg:grid-cols-[2fr_3fr] lg:gap-14">
-                    <div className="aspect-square rounded-xl border border-primary/10 bg-muted/60" />
+                    <div className="aspect-square rounded-xl border border-primary/10 bg-muted/60 max-sm:mx-auto max-sm:w-3/4" />
                     <div className="space-y-4">
                       <div className="h-4 w-32 rounded bg-muted/60" />
                       <div className="h-6 w-24 rounded-full bg-muted/60" />
