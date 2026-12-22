@@ -9,8 +9,6 @@ import {
   type MotionValue,
 } from "framer-motion";
 
-const TWO_PI = Math.PI;
-
 /**
  * Supplier brand logos for the lines LABMAREMI distributes, drifting around the
  * wordmark. Decorative only — the whole canvas is aria-hidden in the hero, so
@@ -259,15 +257,15 @@ export default function HeroFloatingCanvas() {
     for (const cloud of clouds) {
       const p = cloud.params;
       const floatX =
-        Math.sin((t / p.periodX1) * TWO_PI + p.phase1) * p.ampX1 +
-        Math.cos((t / p.periodX2) * TWO_PI + p.phase2) * p.ampX2;
+        Math.sin((t / p.periodX1) * Math.PI + p.phase1) * p.ampX1 +
+        Math.cos((t / p.periodX2) * Math.PI + p.phase2) * p.ampX2;
       const floatY =
-        Math.cos((t / p.periodY1) * TWO_PI + p.phase3) * p.ampY1 +
-        Math.sin((t / p.periodY2) * TWO_PI + p.phase4) * p.ampY2;
+        Math.cos((t / p.periodY1) * Math.PI + p.phase3) * p.ampY1 +
+        Math.sin((t / p.periodY2) * Math.PI + p.phase4) * p.ampY2;
       cloud.x.set(floatX + px * p.depth);
       cloud.y.set(floatY + py * p.depth);
       cloud.rotate.set(
-        cloud.img.rotate + Math.sin((t / p.periodRot) * TWO_PI + cloud.index) * 2.5
+        cloud.img.rotate + Math.sin((t / p.periodRot) * Math.PI + cloud.index) * 2.5
       );
     }
   });
