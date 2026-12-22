@@ -11,34 +11,19 @@ import {
 
 const COMPACT_SCREEN = "(max-width: 63.99rem)";
 
-/**
- * Supplier brand logos for the lines LABMAREMI distributes, drifting around the
- * wordmark. Decorative only — the whole canvas is aria-hidden in the hero, so
- * every img carries an empty alt.
- *
- * Assets are WebP at 240px, generated from the originals in design-assets/ by
- * scripts/optimize-images.mjs. They used to be base64-encoded PNGs wrapped in
- * SVG totalling 9.2 MB (one was 5.2 MB for a 110px slot), which is what pushed
- * mobile LCP to 3.94s. Do not add art here without checking its byte size —
- * scripts/check-asset-budget.mjs enforces the ceiling.
- *
- * All twelve render on every viewport, including mobile — the full ring is the
- * intended design. That is affordable now that the set weighs ~110 KB instead
- * of 8.3 MB and a single rAF loop drives every cloud.
- */
+// On phones the ten centers trace an oval, with one product at each pole.
+// The side pairs frame the copy. Wider screens keep the open arch.
 const images = [
-  { src: "/photo1.webp", brand: "Krik", size: "w-[70px] h-[70px] sm:w-[85px] sm:h-[85px] md:w-[105px] md:h-[105px]", rotate: -4 },
-  { src: "/photo2.webp", brand: "Familia", size: "w-[80px] h-[80px] sm:w-[95px] sm:h-[95px] md:w-[120px] md:h-[120px]", rotate: 5 },
-  { src: "/photo3.webp", brand: "Tork", size: "w-[70px] h-[70px] sm:w-[85px] sm:h-[85px] md:w-[100px] md:h-[100px]", rotate: -5 },
-  { src: "/photo4.webp", brand: "Scott", size: "w-[75px] h-[75px] sm:w-[90px] sm:h-[90px] md:w-[110px] md:h-[110px]", rotate: 4 },
-  { src: "/photo5.webp", brand: "Master", size: "w-[70px] h-[70px] sm:w-[85px] sm:h-[85px] md:w-[105px] md:h-[105px]", rotate: 3 },
-  { src: "/photo6.webp", brand: "ISO", size: "w-[75px] h-[75px] sm:w-[90px] sm:h-[90px] md:w-[110px] md:h-[110px]", rotate: -3 },
-  { src: "/photo7.webp", brand: "Microlimpia", size: "w-[75px] h-[75px] sm:w-[90px] sm:h-[90px] md:w-[110px] md:h-[110px]", rotate: 6 },
-  { src: "/photo8.webp", brand: "Tips", size: "w-[70px] h-[70px] sm:w-[85px] sm:h-[85px] md:w-[105px] md:h-[105px]", rotate: -6 },
-  { src: "/photo9.webp", brand: "Lava", size: "w-[75px] h-[75px] sm:w-[90px] sm:h-[90px] md:w-[110px] md:h-[110px]", rotate: 4 },
-  { src: "/photo10.webp", brand: "3M", size: "w-[70px] h-[70px] sm:w-[85px] sm:h-[85px] md:w-[105px] md:h-[105px]", rotate: 2 },
-  { src: "/photo11.webp", brand: "Estrella", size: "w-[75px] h-[75px] sm:w-[90px] sm:h-[90px] md:w-[110px] md:h-[110px]", rotate: -3 },
-  { src: "/photo12.webp", brand: "WypAll", size: "w-[80px] h-[80px] sm:w-[95px] sm:h-[95px] md:w-[115px] md:h-[115px]", rotate: 5 },
+  { src: "/hero/personal-protection.webp", position: "left-[11%] top-[63%] sm:left-[16%] sm:top-[79%]", rotate: -4 },
+  { src: "/hero/food-containers.webp", position: "left-[76%] top-[82%] sm:left-[9%] sm:top-[52%]", rotate: 4 },
+  { src: "/hero/cleaning-tools.webp", position: "left-[50%] top-[11%] sm:left-[18%] sm:top-[29%]", rotate: -3 },
+  { src: "/hero/paper-hygiene.webp", position: "left-[24%] top-[19%] sm:left-[30%] sm:top-[20%]", rotate: 4 },
+  { src: "/hero/air-fresheners.webp", position: "left-[76%] top-[19%] sm:left-[43%] sm:top-[17%]", rotate: -3 },
+  { src: "/hero/packaging.webp", position: "left-[89%] top-[37%] sm:left-[57%] sm:top-[17%]", rotate: 3 },
+  { src: "/hero/alcohol-hygiene.webp", position: "left-[89%] top-[63%] sm:left-[70%] sm:top-[20%]", rotate: 5 },
+  { src: "/hero/industrial-plastics.webp", position: "left-[11%] top-[37%] sm:left-[82%] sm:top-[29%]", rotate: -4 },
+  { src: "/hero/waste-bags.webp", position: "left-[50%] top-[91%] sm:left-[91%] sm:top-[52%]", rotate: 3 },
+  { src: "/hero/industrial-cleaners.webp", position: "left-[24%] top-[82%] sm:left-[84%] sm:top-[79%]", rotate: -3 },
 ];
 
 /** Per-cloud drift parameters, derived once from the index. */
@@ -71,18 +56,12 @@ interface Cloud {
   params: ReturnType<typeof driftParams>;
 }
 
-function FloatingCloud({
-  cloud,
-  position,
-}: {
-  cloud: Cloud;
-  position: { left: string; top: string };
-}) {
+function FloatingCloud({ cloud }: { cloud: Cloud }) {
   const { img, x, y, rotate } = cloud;
   return (
     <m.div
-      className={`absolute ${img.size}`}
-      style={{ ...position, x, y, z: 0, rotate }}
+      className={`absolute -translate-x-1/2 -translate-y-1/2 size-[clamp(44px,min(15vw,8dvh),76px)] sm:size-[min(10vw,92px)] lg:size-[min(8.5vw,120px)] ${img.position}`}
+      style={{ x, y, z: 0, rotate }}
     >
       {/* Above the fold: no loading="lazy". Lazy images are invisible to the
           preload scanner and are only requested after layout, which delays the
@@ -104,7 +83,6 @@ function FloatingCloud({
 
 export default function HeroFloatingCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [dimensions, setDimensions] = useState({ width: 1200, height: 600 });
   const [inView, setInView] = useState(true);
   const [compact, setCompact] = useState(() => window.matchMedia(COMPACT_SCREEN).matches);
 
@@ -114,20 +92,6 @@ export default function HeroFloatingCanvas() {
     sync();
     query.addEventListener("change", sync);
     return () => query.removeEventListener("change", sync);
-  }, []);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-    const resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        setDimensions({
-          width: entry.contentRect.width || 1200,
-          height: entry.contentRect.height || 600,
-        });
-      }
-    });
-    resizeObserver.observe(containerRef.current);
-    return () => resizeObserver.disconnect();
   }, []);
 
   // Freeze all per-frame work (blobs + floating clouds) while the hero is
@@ -154,78 +118,6 @@ export default function HeroFloatingCanvas() {
       params: driftParams(index, ampScale),
     }));
   }, [compact]);
-
-  const positions = useMemo(() => {
-    const isMobile = dimensions.width < 640;
-    const K = dimensions.height > 0 ? dimensions.width / dimensions.height : 2.0;
-
-    // Expand horizontal radius on mobile to maximize central space without
-    // heavy cropping at the screen edges.
-    const rx = isMobile ? 40 : 35;
-    const ry = isMobile ? 35 : 30;
-
-    // Scale horizontal radius by the aspect ratio for arc-length integration in pixel space
-    const rxEff = rx * K;
-    const ryEff = ry;
-
-    // 360 degrees on mobile, top arch (40 to -220 deg) on desktop
-    const thetaStart = isMobile ? 0 : (40 * Math.PI) / 180;
-    const thetaEnd = isMobile ? 2 * Math.PI : (-220 * Math.PI) / 180;
-
-    // Numerical integration of arc length on the scaled ellipse
-    const N = 300;
-    const step = (thetaEnd - thetaStart) / N;
-    const arcLengths = [0];
-    let totalLength = 0;
-
-    const f = (t: number) => {
-      const s = Math.sin(t);
-      const c = Math.cos(t);
-      return Math.sqrt(rxEff * rxEff * s * s + ryEff * ryEff * c * c);
-    };
-
-    for (let i = 0; i < N; i++) {
-      const t = thetaStart + i * step;
-      totalLength += Math.abs(f(t) * step);
-      arcLengths.push(totalLength);
-    }
-
-    // A closed ring (mobile, 360deg) needs N equal segments so the last logo
-    // doesn't overlap the first. The desktop arch is open, so it needs N-1.
-    const numSegments = isMobile ? images.length : images.length - 1;
-
-    const positionsArray = [];
-    for (let i = 0; i < images.length; i++) {
-      const targetLen = i * (totalLength / numSegments);
-
-      // Binary search for the theta that corresponds to targetLen
-      let low = 0;
-      let high = N;
-      while (low < high) {
-        const mid = Math.floor((low + high) / 2);
-        if (arcLengths[mid] < targetLen) {
-          low = mid + 1;
-        } else {
-          high = mid;
-        }
-      }
-
-      const theta = thetaStart + low * step;
-
-      const leftPercent = 50 + rx * Math.cos(theta);
-      const topPercent = 44 + ry * Math.sin(theta);
-
-      // Offset by half the average logo size to center it on its coordinate
-      const offset = isMobile ? 38 : 50;
-
-      positionsArray.push({
-        left: `calc(${leftPercent}% - ${offset}px)`,
-        top: `calc(${topPercent}% - ${offset}px)`,
-      });
-    }
-
-    return positionsArray;
-  }, [dimensions]);
 
   const reduceMotion = useReducedMotion();
   // Disable heavy blur animations on mobile to prevent GPU performance drops
@@ -307,14 +199,10 @@ export default function HeroFloatingCanvas() {
         }}
       />
 
-      {/* Floating brand imagery */}
+      {/* Floating product illustrations */}
       <div className="absolute inset-0 z-20">
         {clouds.map((cloud) => (
-          <FloatingCloud
-            key={cloud.img.src}
-            cloud={cloud}
-            position={positions[cloud.index] || { left: "0%", top: "0%" }}
-          />
+          <FloatingCloud key={cloud.img.src} cloud={cloud} />
         ))}
       </div>
     </div>
