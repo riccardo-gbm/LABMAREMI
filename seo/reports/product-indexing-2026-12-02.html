@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LABMAREMI | Product indexing review</title>
+<style>
+  :root {
+    --bg: #e2e9f3;
+    --ink: #122650;
+    --muted: #4f5f79;
+    --rule: #c2cddd;
+    --rule-strong: #122650;
+  }
+  html { background: var(--bg); color-scheme: light; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: Charter, Georgia, "Times New Roman", serif;
+    line-height: 1.55; margin: 0; padding: 3.5rem 1.5rem 5rem;
+  }
+  .page { max-width: 860px; margin: 0 auto; }
+  .mono {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+  }
+  h1 {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 700; font-size: 1.6rem; letter-spacing: -0.01em;
+    margin: 0.75rem 0 0.25rem; text-wrap: balance;
+  }
+  .subtitle { color: var(--muted); margin: 0 0 2.5rem; font-size: 1.02rem; max-width: 46rem; }
+  .dateline { color: var(--muted); font-size: 0.92rem; margin: 0 0 1.1rem; }
+  h2 {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 700; font-size: 1.25rem; margin: 3rem 0 0.75rem;
+  }
+  .lede { font-size: 1.05rem; max-width: 46rem; }
+  section > p { max-width: 46rem; }
+  hr.heavy { border: 0; border-top: 2px solid var(--rule-strong); margin: 3rem 0 0; }
+  section .cols:first-of-type { border-top: 1px solid var(--rule); }
+  .cols {
+    display: grid; grid-template-columns: minmax(180px, 5fr) 8fr;
+    gap: 1.25rem; padding: 0.6rem 0; border-bottom: 1px solid var(--rule);
+  }
+  .row-title { font-size: 1.12rem; margin: 0; }
+  .row-title .tag { display: block; margin-top: 0.35rem; }
+  .cols > div p { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.95rem; }
+  .cols > div p:last-child { margin-bottom: 0; }
+  .cols > div p.fix { color: var(--ink); }
+  .fix b { font-weight: 600; }
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.85em; word-break: break-word;
+  }
+  ol { padding-left: 1.3rem; max-width: 44rem; }
+  ol li { margin-bottom: 0.5rem; }
+  ul.plain { list-style: none; padding: 0; max-width: 46rem; }
+  ul.plain li { padding: 0.5rem 0; border-bottom: 1px solid var(--rule); font-size: 0.98rem; }
+  ul.plain li:first-child { border-top: 1px solid var(--rule); }
+  ul.plain .why { color: var(--muted); }
+  footer { margin-top: 4rem; color: var(--muted); font-size: 0.88rem; max-width: 46rem; }
+  @media (max-width: 620px) {
+    .cols { grid-template-columns: 1fr; gap: 0.4rem; }
+  }
+</style>
+</head>
+<body><main class="page">
+<header><h1>LABMAREMI product indexing</h1><p class="dateline">December 2, 2026</p>
+<p class="subtitle">21 of the 161 products in the live sitemap have a confirmed indexing gap. The first engineering priority is to send the product details in the HTML a buyer or Google receives when opening a product URL.</p></header>
+<section><h2>What the counts mean</h2>
+<p>On November 26, Google reported 149 indexed and 179 excluded URLs across the domain. Among the 177 URLs submitted for indexing, 148 were indexed and 29 were excluded. Those 29 were 27 products, the Empaques category and the quote page. December 2 inspection of each of the 29 found six products back in the index. The remaining 21 products represent 13.0% of the live catalog. Additional changes among pages outside this inspection cohort are possible.</p>
+<p>The shared report contained 45 soft 404 URLs. Only 16 were submitted pages. The other 29 consisted of 20 trailing-slash product URLs and nine prefilled quote links. For example, the trailing-slash Papel Aluminio URL now redirects permanently to its preferred address. A prefilled quote link serves a buyer who already picked a product.</p></section>
+<hr class="heavy"><section><h2>Why real products are being excluded</h2>
+<p>The live Papel Aluminio and Escobillón PVC pages returned HTTP 200 with a generic company title, a loading placeholder, no product heading and no preferred URL in the initial HTML. React supplies the product content later. On a cold visit, the checked-out code waits for the product and a second query for its category. A five-second timeout can switch the whole view to an error card and ignore a late success. The quote and Empaques URLs also returned the generic HTML shell.</p>
+<p>Google’s indexed record for Papel Aluminio recorded a successful fetch, permission to index and the correct preferred URL, but classified the November 22 crawl as a soft 404. Its December 2 live test successfully rendered the product-specific title and description. The previous rendered HTML was unavailable. A slow or incomplete render is the leading technical explanation. The data cannot establish exactly what happened in each historical crawl.</p>
+<p>Google previously chose the homepage as the preferred URL for Orejeras Diadema H540 and a cleaning cloth for Detergente Desengrasante Industrial. Neither inspected crawl recorded a declared preferred URL. These unrelated destinations make the shared HTML a stronger suspect than genuine product duplication.</p></section>
+<section><h2>Business impact</h2>
+<p>From August 31 through November 30, Google Web Search reported 314 site clicks and about 11,100 impressions. Product URLs accounted for 249 clicks in the Pages table. Eleven of the 21 currently excluded products appeared in that period’s page data, with 507 impressions and 14 clicks combined. These are historical results. Lost clicks, quote requests and sales cannot be calculated from indexing data alone.</p>
+<p>Start with Lidex Clorhexidina Jabonosa 4% (175 impressions, three clicks), Envases de Aluminio (86, three), and Papel Aluminio (26, three). Include Detergente Desengrasante Industrial to verify the duplicate-page fix.</p></section>
+<section><h2>Recommended development change</h2><ol>
+<li>Pre-render or server-render each active product for every visitor. Put its name, description, presentation and self-referencing canonical link in the first HTML response. Use the same approach for indexable category pages, including links to their products. React can add the interactive controls afterward.</li>
+<li>Render the primary product independently of related products. Serve HTTP 404 or 410 for genuinely missing products. For temporary data failures, use a recent valid product page or a temporary 503 response. Keep the cached HTML and active product list in sync when the catalog changes.</li>
+<li>After deployment, test the priority URLs without JavaScript, then check their rendered HTML with Search Console’s live test. Verify that each heading and preferred URL identify the same product. Request another crawl for the priority examples and validate the soft 404 fix. Track individual indexed verdicts, product impressions and quote conversions separately.</li></ol></section>
+<section><h2>What already works</h2><p>Google read the sitemap successfully on November 23 and discovered 177 pages. The live file contained 161 products, 11 categories and five general pages. Production robots.txt allows products. A nonexistent product returned HTTP 404 with a noindex header. An active product can recover on a subsequent crawl, as demonstrated by the six indexed results below.</p></section>
+<section><h2>All 29 submitted exceptions</h2><p>Groups follow the November 26 summary. Each row gives the individual URL Inspection verdict checked December 2. Select a group to see the pages.</p><details><summary>Soft 404 (16)</summary><p>Google fetched these URLs and interpreted them as empty or error pages.</p><ul class="plain"><li><a href="https://labmaremi.com/producto/cepillo-sanitario-con-base">producto/cepillo-sanitario-con-base</a><br><span class="why">Indexed</span></li><li><a href="https://labmaremi.com/producto/lidex-clorhexidina-solucion-acuosa-2">producto/lidex-clorhexidina-solucion-acuosa-2</a><br><span class="why">Indexed</span></li><li><a href="https://labmaremi.com/producto/escobillon-pvc-industrial-50cm">producto/escobillon-pvc-industrial-50cm</a><br><span class="why">Indexed</span></li><li><a href="https://labmaremi.com/catalogo?categoria=empaques">catalogo?categoria=empaques</a><br><span class="why">Soft 404</span></li><li><a href="https://labmaremi.com/cotizacion">cotizacion</a><br><span class="why">Soft 404</span></li><li><a href="https://labmaremi.com/producto/lidex-clorhexidina-jabonosa-4">producto/lidex-clorhexidina-jabonosa-4</a><br><span class="why">Soft 404</span></li><li><a href="https://labmaremi.com/producto/envases-de-aluminio">producto/envases-de-aluminio</a><br><span class="why">Soft 404</span></li><li><a href="https://labmaremi.com/producto/limpion-panos-reusables-wypall-x-70">producto/limpion-panos-reusables-wypall-x-70</a><br><span class="why">Soft 404</span></li><li><a href="https://labmaremi.com/producto/papel-aluminio">producto/papel-aluminio</a><br><span class="why">Soft 404</span></li><li><a href="https://labmaremi.com/producto/lidex-opa-solucion-de-ortoftalaldehido">producto/lidex-opa-solucion-de-ortoftalaldehido</a><br><span class="why">Soft 404</span></li><li><a href="https://labmaremi.com/producto/gaveta-30-practica">producto/gaveta-30-practica</a><br><span class="why">Soft 404</span></li><li><a href="https://labmaremi.com/producto/platos-desechables">producto/platos-desechables</a><br><span class="why">Soft 404</span></li><li><a href="https://labmaremi.com/producto/medias-termicas-industriales">producto/medias-termicas-industriales</a><br><span class="why">Soft 404</span></li><li><a href="https://labmaremi.com/producto/servilletas">producto/servilletas</a><br><span class="why">Soft 404</span></li><li><a href="https://labmaremi.com/producto/fundas-para-desechos-negras-y-colores">producto/fundas-para-desechos-negras-y-colores</a><br><span class="why">Soft 404</span></li><li><a href="https://labmaremi.com/producto/fibra-esponja-tipo-almohada">producto/fibra-esponja-tipo-almohada</a><br><span class="why">Soft 404</span></li></ul></details><details><summary>Duplicate without a declared preferred URL (4)</summary><p>Google grouped these pages with another URL at the reported crawl.</p><ul class="plain"><li><a href="https://labmaremi.com/producto/orejeras-diadema-h540-35db">producto/orejeras-diadema-h540-35db</a><br><span class="why">Duplicate without a declared preferred URL</span></li><li><a href="https://labmaremi.com/producto/set-mopa-plana-tub-180cm">producto/set-mopa-plana-tub-180cm</a><br><span class="why">Duplicate without a declared preferred URL</span></li><li><a href="https://labmaremi.com/producto/suavizante-textil">producto/suavizante-textil</a><br><span class="why">Indexed</span></li><li><a href="https://labmaremi.com/producto/detergente-desengrasante-industrial">producto/detergente-desengrasante-industrial</a><br><span class="why">Duplicate without a declared preferred URL</span></li></ul></details><details><summary>Crawled, currently not indexed (5)</summary><p>Google visited these pages and has not included them. The label gives no specific content-quality verdict.</p><ul class="plain"><li><a href="https://labmaremi.com/producto/limpion-panos-reusables-wypall-azul-x-75">producto/limpion-panos-reusables-wypall-azul-x-75</a><br><span class="why">Crawled, currently not indexed</span></li><li><a href="https://labmaremi.com/producto/trapeador-microfibra-en-pano-44-70cm">producto/trapeador-microfibra-en-pano-44-70cm</a><br><span class="why">Crawled, currently not indexed</span></li><li><a href="https://labmaremi.com/producto/krik-lustra-muebles-liquido">producto/krik-lustra-muebles-liquido</a><br><span class="why">Crawled, currently not indexed</span></li><li><a href="https://labmaremi.com/producto/guantes-bicolor-reforzado-c35">producto/guantes-bicolor-reforzado-c35</a><br><span class="why">Crawled, currently not indexed</span></li><li><a href="https://labmaremi.com/producto/guantes-resistentes-al-calor-200-c">producto/guantes-resistentes-al-calor-200-c</a><br><span class="why">Crawled, currently not indexed</span></li></ul></details><details><summary>Google selected another preferred URL (2)</summary><p>Both glove pages now have an indexed result in URL Inspection.</p><ul class="plain"><li><a href="https://labmaremi.com/producto/guantes-de-examinacion-vinilo">producto/guantes-de-examinacion-vinilo</a><br><span class="why">Indexed</span></li><li><a href="https://labmaremi.com/producto/guantes-de-examinacion-nitrilo">producto/guantes-de-examinacion-nitrilo</a><br><span class="why">Indexed</span></li></ul></details><details><summary>Discovered, currently not indexed (2)</summary><p>Google knew the URLs. The N95 respirator remains in this group. The Lidex page has since been crawled.</p><ul class="plain"><li><a href="https://labmaremi.com/producto/lidex-clorhexidina-jabonosa-2">producto/lidex-clorhexidina-jabonosa-2</a><br><span class="why">Soft 404</span></li><li><a href="https://labmaremi.com/producto/respirador-particulas-n95-9822">producto/respirador-particulas-n95-9822</a><br><span class="why">Discovered, currently not indexed</span></li></ul></details></section><footer><p>Sources include authenticated Google Search Console reports, individual URL inspections, one Google live rendering test, direct production HTTP responses and the local React/Vercel source. <a href="https://search.google.com/search-console/index?resource_id=sc-domain%3Alabmaremi.com">Page indexing</a> · <a href="https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Alabmaremi.com">Search performance</a> · <a href="https://labmaremi.com/sitemap.xml">Live sitemap</a> · <a href="https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics">Google’s JavaScript guidance</a>.</p></footer></main></body></html>
