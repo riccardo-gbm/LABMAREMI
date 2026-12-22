@@ -30,7 +30,7 @@ export default function GlassmorphismTrustHero() {
 
   return (
     <section className="relative flex min-h-[calc(100dvh-4rem)] w-full flex-col overflow-hidden border-b bg-background text-foreground">
-      <div className="relative flex min-h-[clamp(440px,130vw,580px)] flex-1 items-center justify-center sm:min-h-[clamp(430px,38vw,580px)] sm:pt-20">
+      <div className="relative flex min-h-[clamp(440px,130vw,580px)] flex-1 items-center justify-center pt-[7dvh] sm:min-h-[clamp(430px,38vw,580px)] sm:pt-20">
         <div className="absolute inset-0 z-0 opacity-90" aria-hidden="true">
           <Suspense fallback={null}>
             <HeroFloatingCanvas />
@@ -38,7 +38,7 @@ export default function GlassmorphismTrustHero() {
         </div>
 
         {/* Centered wordmark + CTAs */}
-        <div className="relative z-20 flex flex-col items-center justify-center space-y-3 p-4 text-center sm:p-6 md:p-8">
+        <div className="relative z-20 flex flex-col items-center justify-center space-y-3 p-4 text-center max-[360px]:space-y-1.5 sm:p-6 md:p-8">
           {/* div, not p: TextLoop renders block-level divs, invalid inside <p> */}
           <div className="labmaremi-hero-fade-in labmaremi-hero-delay-100 flex flex-wrap items-baseline justify-center gap-x-1.5 text-[min(3.4vw,0.875rem)] font-semibold text-foreground/80 sm:text-lg md:text-xl">
             Entregas
