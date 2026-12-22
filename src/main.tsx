@@ -19,7 +19,7 @@ if (path.startsWith("/producto/")) {
   if (slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
     prefetchProductDetail(slug)
     const img = new Image()
-    img.src = `https://alyjdwsblnedadlfplgw.supabase.co/storage/v1/object/public/product-images/${slug}.webp`
+    img.src = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/product-images/${slug}.webp`
   }
 }
 
