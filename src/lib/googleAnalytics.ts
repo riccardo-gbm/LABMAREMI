@@ -29,7 +29,10 @@ export function initGoogleAnalytics(): void {
     window.dataLayer.push(arguments)
   }
   window.gtag("js", new Date())
-  window.gtag("config", MEASUREMENT_ID)
+  // page_location is pinned now because the library processes this queue
+  // later (below): a visitor who clicks to another route before then would
+  // otherwise have their landing page recorded as wherever they ended up.
+  window.gtag("config", MEASUREMENT_ID, { page_location: window.location.href })
 
   const script = document.createElement("script")
   script.async = true
