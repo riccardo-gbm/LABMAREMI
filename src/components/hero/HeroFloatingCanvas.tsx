@@ -55,8 +55,8 @@ function driftParams(index: number, ampScale: number) {
     phase2: index * 2.3,
     phase3: index * 2.9,
     phase4: index * 1.3,
-    // Cursor-follow depth: 5-12.5px max offset, so the parallax stays subtle.
-    depth: 5 + (index % 4) * 2.5,
+    // Keep parallax within the same bounds as the drift.
+    depth: (5 + (index % 4) * 2.5) * ampScale,
   };
 }
 
