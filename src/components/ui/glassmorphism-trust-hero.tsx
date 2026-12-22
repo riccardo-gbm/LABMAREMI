@@ -72,7 +72,7 @@ export default function GlassmorphismTrustHero() {
                 to="/cotizacion"
                 text="Solicitar cotización"
                 size="sm"
-                className="w-[195px] sm:w-auto justify-center bg-blue-600 px-4 py-2.5 text-xs sm:text-sm sm:px-8 sm:py-6 text-white shadow-md hover:bg-blue-700 transition-colors"
+                className="w-[min(52vw,195px)] sm:w-auto justify-center bg-blue-600 px-4 py-2.5 text-xs sm:text-sm sm:px-8 sm:py-6 text-white shadow-md hover:bg-blue-700 transition-colors"
                 dotClassName="left-3"
               />
               <InteractiveHoverLink
@@ -80,7 +80,7 @@ export default function GlassmorphismTrustHero() {
                 text="Ver catálogo"
                 variant="outline"
                 size="sm"
-                className="w-[195px] sm:w-auto justify-center border border-primary/20 bg-white px-4 py-2.5 text-xs sm:text-sm sm:px-8 sm:py-6 text-primary hover:bg-primary/5 transition-colors shadow-sm"
+                className="w-[min(52vw,195px)] sm:w-auto justify-center border border-primary/20 bg-white px-4 py-2.5 text-xs sm:text-sm sm:px-8 sm:py-6 text-primary hover:bg-primary/5 transition-colors shadow-sm"
                 dotClassName="left-3"
               />
             </div>
