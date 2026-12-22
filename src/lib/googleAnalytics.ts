@@ -34,8 +34,21 @@ export function initGoogleAnalytics(): void {
   // otherwise have their landing page recorded as wherever they ended up.
   window.gtag("config", MEASUREMENT_ID, { page_location: window.location.href })
 
-  const script = document.createElement("script")
-  script.async = true
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`
-  document.head.appendChild(script)
+  // gtag.js is ~150 KB of third-party script. Injected at t=0 it competed with
+  // the route chunk, the Supabase query and the product photo for a mobile
+  // connection — all on the LCP path of cold product landings. The queue stub
+  // above already records calls, so loading the library after `load` and an
+  // idle slot loses nothing except visits that leave within that window.
+  const inject = () => {
+    const script = document.createElement("script")
+    script.async = true
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`
+    document.head.appendChild(script)
+  }
+  const afterIdle = () => {
+    if (window.requestIdleCallback) window.requestIdleCallback(inject, { timeout: 1500 })
+    else window.setTimeout(inject, 1)
+  }
+  if (document.readyState === "complete") afterIdle()
+  else window.addEventListener("load", afterIdle, { once: true })
 }
