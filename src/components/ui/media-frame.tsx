@@ -50,8 +50,10 @@ function MediaFrameInner({
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
           // A catalog page change swaps in a whole grid of these at once;
-          // async decode keeps that off the main thread.
-          decoding="async"
+          // async decode keeps that off the main thread. Priority photos are
+          // already on screen in the HTML from api/page.ts: sync paints React's
+          // copy in the same frame instead of blinking.
+          decoding={priority ? "sync" : "async"}
           onError={() => setFailed(true)}
           className={cn(
             "h-full w-full object-cover transition-transform duration-500 ease-out group-hover/media:scale-[1.03]",

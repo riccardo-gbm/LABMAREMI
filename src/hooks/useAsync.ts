@@ -26,13 +26,18 @@ const DEFAULT_TIMEOUT_MS = 5000
  *
  * `fetcher` must be stable (useCallback or a module-level function) — it is
  * the effect's dependency.
+ *
+ * `peek` may return data that is already in memory. It is read once, on mount;
+ * when it has an answer the first render shows it and that fetch is skipped.
  */
 export function useAsync<T>(
   fetcher: () => Promise<T>,
   timeoutMs: number = DEFAULT_TIMEOUT_MS,
+  peek?: () => T | null,
 ): AsyncState<T> {
-  const [data, setData] = useState<T | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [initial] = useState(() => ({ data: peek?.() ?? null, fetcher }))
+  const [data, setData] = useState<T | null>(initial.data)
+  const [loading, setLoading] = useState(initial.data === null)
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
@@ -41,6 +46,8 @@ export function useAsync<T>(
   const runId = useRef(0)
 
   useEffect(() => {
+    if (initial.data !== null && initial.fetcher === fetcher && attempt === 0) return
+
     const id = ++runId.current
     let active = true
     // Once a run has produced an outcome — data, failure, or timeout — nothing
@@ -80,7 +87,7 @@ export function useAsync<T>(
       active = false
       clearTimeout(timer)
     }
-  }, [fetcher, attempt, timeoutMs])
+  }, [fetcher, attempt, timeoutMs, initial])
 
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
 

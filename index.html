@@ -4,14 +4,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- api/page.ts replaces everything between the page-head markers, and between
+       the page-main markers below, with the real product or category. -->
+  <!--page-head-->
   <meta name="description"
     content="LABMAREMI ECUADOR CIA. LTDA. — Distribuidor de productos de limpieza, desinfección, protección e higiene para empresas en Pichincha, Ecuador." />
   <title>LABMAREMI ECUADOR CIA. LTDA. — Suministros de limpieza e higiene para empresas</title>
-  <link rel="icon" type="image/png" href="/favicon-32.png?v=2" sizes="40x40" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" sizes="180x180" />
-  <meta name="theme-color" content="#1d4ed8" />
-  <!-- Social sharing. Add og:url, og:image (absolute URLs) and a canonical
-         link once the site has a deployed domain. -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="LABMAREMI ECUADOR CIA. LTDA." />
   <meta property="og:locale" content="es_EC" />
@@ -22,6 +20,10 @@
   <meta name="twitter:title" content="LABMAREMI ECUADOR CIA. LTDA. — Suministros de limpieza e higiene para empresas" />
   <meta name="twitter:description"
     content="Distribuidor de productos de limpieza, desinfección, protección e higiene para empresas en Pichincha, Ecuador." />
+  <!--/page-head-->
+  <link rel="icon" type="image/png" href="/favicon-32.png?v=2" sizes="40x40" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" sizes="180x180" />
+  <meta name="theme-color" content="#1d4ed8" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Every hero/tile photo comes from Unsplash and all catalog data + product
@@ -48,6 +50,7 @@
           </a>
         </div>
       </header>
+      <!--page-main-->
       <div style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 24px 16px;">
         <div style="max-width: 1152px; width: 100%; margin: 0 auto;">
           <div style="height: 28px; width: 240px; background-color: #e2e8f0; border-radius: 6px; margin-bottom: 8px;"></div>
@@ -69,6 +72,7 @@
           </div>
         </div>
       </main>
+      <!--/page-main-->
     </div>
   </div>
   <script type="module" src="/src/main.tsx"></script>
