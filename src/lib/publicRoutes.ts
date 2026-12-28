@@ -13,7 +13,7 @@ export const ContactPage = lazyWithPrefetch(() => import("@/pages/ContactPage"))
 export const AboutPage = lazyWithPrefetch(() => import("@/pages/AboutPage"))
 export const ProductDetailPage = lazyWithPrefetch(() => import("@/pages/ProductDetailPage"))
 
-export const routePrefetchers: Record<string, () => void> = {
+export const routePrefetchers: Record<string, (() => Promise<unknown>) | undefined> = {
   "/catalogo": CatalogPage.prefetch,
   "/cotizacion": QuotePage.prefetch,
   "/contacto": ContactPage.prefetch,
