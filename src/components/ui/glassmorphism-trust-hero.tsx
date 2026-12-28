@@ -55,17 +55,13 @@ export default function GlassmorphismTrustHero() {
             </TextLoop>
           </div>
 
-          {/* No fade classes here: the h1 is the LCP element and must paint
-              immediately. The cascade around it (tagline, CTAs, marquee)
-              keeps the entrance choreography. */}
-          <h1 className="flex flex-col items-center gap-2 font-display font-bold sm:gap-4">
-            <span className="text-[min(9.4vw,2.25rem)] leading-none text-[#0066cc] sm:text-6xl lg:text-7xl xl:text-8xl tracking-tight break-words">
-              LABMAREMI
-            </span>{" "}
-            <span className="max-w-[60vw] text-[min(3.8vw,1rem)] font-semibold leading-snug text-foreground sm:max-w-md sm:text-xl">
-              Productos de limpieza e higiene para empresas en Quito
-            </span>
-          </h1>
+          {/* No fade classes here: the wordmark is the LCP element and must
+              paint immediately. The cascade around it (tagline, CTAs, marquee)
+              keeps the entrance choreography. The page's h1 is the descriptive
+              line under the sector panel. */}
+          <p className="text-[min(9.4vw,2.25rem)] font-display font-bold leading-none text-[#0066cc] sm:text-6xl lg:text-7xl xl:text-8xl tracking-tight break-words">
+            LABMAREMI
+          </p>
 
           <div className="labmaremi-hero-fade-in labmaremi-hero-delay-400 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-3">
             <InteractiveHoverLink
@@ -121,6 +117,11 @@ export default function GlassmorphismTrustHero() {
             </div>
           </div>
         </div>
+
+        {/* Narrower on mobile for the same reason as the panel: the WhatsApp widget. */}
+        <h1 className="mt-2 w-[calc(100%-4.5rem)] text-center text-xs text-muted-foreground sm:w-full">
+          Productos de limpieza e higiene para empresas en Quito
+        </h1>
       </div>
     </section>
   )
