@@ -145,3 +145,15 @@
     transform: none;
   }
 }
+
+/* Prerendered markup is replaced when React starts, which would play the hero
+   entrance twice. Keep those pieces hidden until the real one mounts. */
+[data-prerendered] .labmaremi-hero-fade-in {
+  animation: none;
+}
+
+/* Scroll reveals start at opacity 0; nothing would show them before React does. */
+[data-prerendered] [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
