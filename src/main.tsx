@@ -2,7 +2,7 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
 import App from "@/App"
-import { CatalogPage, ProductDetailPage } from "@/lib/publicRoutes"
+import { ProductDetailPage, routePrefetchers } from "@/lib/publicRoutes"
 import { prefetchProductDetail, seedPageData } from "@/lib/catalogData"
 import { PAGE_DATA_ID, type PageData } from "@/lib/pageData"
 import { initGoogleAnalytics } from "@/lib/googleAnalytics"
@@ -45,10 +45,11 @@ function start() {
 }
 
 // With real content on screen, wait for the route chunk: mounting sooner would
-// replace that content with the Suspense placeholder for a moment.
-if (embedded) {
-  const Page = path.startsWith("/producto/") ? ProductDetailPage : CatalogPage
-  void Page.prefetch().then(start)
+// replace that content with the Suspense placeholder for a moment. Home is in
+// the entry chunk, so it has no prefetcher and starts at once.
+const prefetchPage = path.startsWith("/producto/") ? ProductDetailPage.prefetch : routePrefetchers[path]
+if (prefetchPage && document.querySelector("[data-prerendered]")) {
+  void prefetchPage().then(start)
 } else {
   start()
 }
