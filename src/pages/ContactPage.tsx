@@ -20,6 +20,7 @@ import {
 } from "@/lib/contact"
 import { trackWhatsAppClick } from "@/lib/whatsappTracking"
 import { SeoHead } from "@/components/common/SeoHead"
+import { STATIC_PAGES } from "@/lib/pageSeo"
 import { JsonLd } from "@/components/common/JsonLd"
 import { getLocalBusinessSchema } from "@/lib/schemaData"
 
@@ -27,9 +28,9 @@ export default function ContactPage() {
   return (
     <>
       <SeoHead
-        title="Contacto y Ubicación | LABMAREMI ECUADOR | Distribuidor Quito"
-        description="Póngase en contacto con LABMAREMI ECUADOR CIA. LTDA. por WhatsApp o correo. Atención directa para abastecimiento de limpieza en Quito y Pichincha."
-        canonicalUrl="https://labmaremi.com/contacto"
+        title={STATIC_PAGES.contact.title}
+        description={STATIC_PAGES.contact.description}
+        canonicalUrl={`https://labmaremi.com${STATIC_PAGES.contact.path}`}
       />
       <JsonLd data={getLocalBusinessSchema()} id="contact-localbusiness-schema" />
       <PageHeader

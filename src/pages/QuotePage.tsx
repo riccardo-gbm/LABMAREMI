@@ -25,6 +25,7 @@ import {
 import { submitQuoteRequest } from "@/lib/quoteSubmission"
 import { useAsync } from "@/hooks/useAsync"
 import { SeoHead } from "@/components/common/SeoHead"
+import { STATIC_PAGES } from "@/lib/pageSeo"
 
 const PRODUCTS_PARAM = "productos"
 
@@ -146,9 +147,9 @@ export default function QuotePage() {
   return (
     <>
       <SeoHead
-        title="Solicitar Cotización | LABMAREMI ECUADOR | Insumos de Limpieza"
-        description="Solicite una cotización de productos de limpieza, desinfección e higiene para su empresa en Quito y Pichincha."
-        canonicalUrl="https://labmaremi.com/cotizacion"
+        title={STATIC_PAGES.quote.title}
+        description={STATIC_PAGES.quote.description}
+        canonicalUrl={`https://labmaremi.com${STATIC_PAGES.quote.path}`}
       />
       <PageHeader title={PAGE_TITLE} description={PAGE_DESCRIPTION} />
       {loading ? <QuoteFormSkeleton /> : null}

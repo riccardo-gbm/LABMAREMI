@@ -21,6 +21,7 @@ import { Section } from "@/components/ui/section"
 import { Timeline, type TimelineEntry } from "@/components/about/Timeline"
 import AboutHeroMorph from "@/components/about/AboutHeroMorph"
 import { SeoHead } from "@/components/common/SeoHead"
+import { STATIC_PAGES } from "@/lib/pageSeo"
 
 const timelineEntries: TimelineEntry[] = [
   {
@@ -136,9 +137,9 @@ export default function AboutPage() {
   return (
     <>
       <SeoHead
-        title="Sobre Nosotros | LABMAREMI ECUADOR | Distribuidor de Limpieza en Quito"
-        description="Conozca a LABMAREMI ECUADOR CIA. LTDA., distribuidor de insumos de limpieza, desinfección e higiene institucional en Quito y Pichincha desde 2021."
-        canonicalUrl="https://labmaremi.com/nosotros"
+        title={STATIC_PAGES.about.title}
+        description={STATIC_PAGES.about.description}
+        canonicalUrl={`https://labmaremi.com${STATIC_PAGES.about.path}`}
       />
       <AboutHeroMorph />
 
