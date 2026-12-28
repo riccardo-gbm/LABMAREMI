@@ -71,6 +71,7 @@ function Reveal({
 
   return (
     <m.div
+      data-reveal
       initial={{ opacity: 0, ...offset }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
       viewport={{ once: true, amount }}
@@ -174,7 +175,7 @@ function RevealItem({
   }
 
   return (
-    <m.div variants={itemVariants} className={className}>
+    <m.div data-reveal variants={itemVariants} className={className}>
       {children}
     </m.div>
   )
