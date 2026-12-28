@@ -96,7 +96,7 @@ function RoutePrefetchWarmup() {
       ((cb: IdleRequestCallback) => window.setTimeout(cb, 2500))
     const cancel = window.cancelIdleCallback ?? window.clearTimeout
     const id = idle(() => {
-      for (const prefetch of Object.values(routePrefetchers)) prefetch()
+      for (const prefetch of Object.values(routePrefetchers)) void prefetch?.()
     })
     return () => cancel(id)
   }, [])
