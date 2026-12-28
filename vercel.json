@@ -60,14 +60,45 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "labmaremi.vercel.app"
+        }
+      ],
+      "destination": "https://labmaremi.com/:path*",
+      "permanent": true
+    },
+    {
       "source": "/index.html",
       "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/app.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cotizacion.html",
+      "destination": "/cotizacion",
+      "permanent": true
+    },
+    {
+      "source": "/contacto.html",
+      "destination": "/contacto",
+      "permanent": true
+    },
+    {
+      "source": "/nosotros.html",
+      "destination": "/nosotros",
       "permanent": true
     }
   ],
   "functions": {
     "api/page.ts": {
-      "includeFiles": "dist/index.html"
+      "includeFiles": "dist/app.html"
     }
   },
   "rewrites": [
@@ -84,8 +115,20 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/cotizacion",
+      "destination": "/cotizacion.html"
+    },
+    {
+      "source": "/contacto",
+      "destination": "/contacto.html"
+    },
+    {
+      "source": "/nosotros",
+      "destination": "/nosotros.html"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ]
 }
