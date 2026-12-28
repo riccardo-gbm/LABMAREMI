@@ -3,12 +3,14 @@ import { getCategoryCode } from "../src/lib/catalog.js"
 import { getWhatsAppProductUrl } from "../src/lib/contact.js"
 import { PAGE_DATA_ID, type PageData } from "../src/lib/pageData.js"
 import {
+  PRICE_ON_REQUEST,
   getCatalogSeo,
   getProductBreadcrumbs,
   productMetaDescription,
   productPageTitle,
   splitPresentation,
   splitUseBlocks,
+  type StaticPage,
 } from "../src/lib/pageSeo.js"
 import { getBreadcrumbSchema } from "../src/lib/schemaData.js"
 
@@ -51,9 +53,8 @@ interface PageHead {
   canonicalUrl: string
   ogType: "website" | "product"
   imageUrl?: string
-  breadcrumbs: Array<{ name: string; url: string }>
-  /** Must match the id the React page passes to <JsonLd>, or the schema duplicates. */
-  breadcrumbSchemaId: string
+  /** `id` must match the one the React page passes to <JsonLd>, or the schema duplicates. */
+  schema?: { id: string; data: Record<string, unknown> }
 }
 
 /** The same tags SeoHead.tsx sets; it updates these in place after React mounts. */
@@ -76,8 +77,11 @@ function headHtml(head: PageHead): string {
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${title}" />
   <meta name="twitter:description" content="${description}" />
-  <meta name="twitter:image" content="${image}" />
-  <script type="application/ld+json" id="${head.breadcrumbSchemaId}">${scriptJson(getBreadcrumbSchema(head.breadcrumbs))}</script>`
+  <meta name="twitter:image" content="${image}" />${
+    head.schema
+      ? `\n  <script type="application/ld+json" id="${head.schema.id}">${scriptJson(head.schema.data)}</script>`
+      : ""
+  }`
 }
 
 function replaceBlock(html: string, name: string, content: string): string {
@@ -89,12 +93,33 @@ function replaceBlock(html: string, name: string, content: string): string {
   return html.slice(0, start) + content + html.slice(end + close.length)
 }
 
-function assemble(shell: string, head: PageHead, main: string, data: PageData): string {
-  const html = replaceBlock(
+function fillShell(shell: string, head: PageHead, main: string): string {
+  // data-prerendered tells main.tsx there is real content to keep on screen
+  // until the page's code has loaded.
+  return replaceBlock(
     replaceBlock(shell, "page-head", headHtml(head)),
     "page-main",
-    `<main class="flex-1 bg-background font-sans text-foreground">${main}</main>`,
+    `<main data-prerendered class="flex-1 bg-background font-sans text-foreground">${main}</main>`,
   )
+}
+
+/** Home, contact, about and quote: markup rendered at build time by src/prerender.tsx. */
+export function renderStaticPage(shell: string, page: StaticPage, main: string, schema?: PageHead["schema"]): string {
+  return fillShell(
+    shell,
+    {
+      title: page.title,
+      description: page.description,
+      canonicalUrl: `${DOMAIN}${page.path}`,
+      ogType: "website",
+      schema,
+    },
+    main,
+  )
+}
+
+function assemble(shell: string, head: PageHead, main: string, data: PageData): string {
+  const html = fillShell(shell, head, main)
   const end = html.lastIndexOf("</body>")
   if (end === -1) throw new Error("index.html has no </body>")
   const script = `<script type="application/json" id="${PAGE_DATA_ID}">${scriptJson(data)}</script>\n`
@@ -188,7 +213,7 @@ ${product.categoryName ? `<div class="inline-flex items-center rounded-full bord
 <a href="${esc(getWhatsAppProductUrl(product.name, product.code))}" target="_blank" rel="noopener noreferrer" class="${OUTLINE_BUTTON} border-emerald-500/40 text-emerald-700">${MESSAGE}Cotizar por WhatsApp</a>
 <a href="/catalogo" class="${OUTLINE_BUTTON} border-input">${ARROW_LEFT}Volver al catálogo</a>
 </div>
-<dl class="mt-5 divide-y rounded-xl border">${specRow("Presentación", presentationHtml(product.presentation))}${specRow("Uso recomendado", useHtml(product.recommendedUse))}</dl>
+<dl class="mt-5 divide-y rounded-xl border">${specRow("Presentación", presentationHtml(product.presentation))}${specRow("Precio", PRICE_ON_REQUEST)}${specRow("Uso recomendado", useHtml(product.recommendedUse))}</dl>
 <p class="mt-3 text-xs text-muted-foreground">Atención corporativa y entregas en Quito, Pichincha y provincias aledañas.</p>
 </div></div></div></section>${
     related.length > 0
@@ -200,13 +225,12 @@ ${product.categoryName ? `<div class="inline-flex items-center rounded-full bord
   return assemble(
     shell,
     {
-      title: productPageTitle(product.name),
+      title: productPageTitle(product.name, product.slug),
       description: productMetaDescription(product.description),
       canonicalUrl: `${DOMAIN}/producto/${product.slug}`,
       ogType: "product",
       imageUrl: product.imageUrl,
-      breadcrumbs: getProductBreadcrumbs(product),
-      breadcrumbSchemaId: "product-breadcrumb-schema",
+      schema: { id: "product-breadcrumb-schema", data: getBreadcrumbSchema(getProductBreadcrumbs(product)) },
     },
     main,
     { detail },
@@ -252,8 +276,7 @@ export function renderCatalogPage(shell: string, catalog: Catalog, category: Cat
       canonicalUrl: seo.canonicalUrl,
       ogType: "website",
       imageUrl: category?.imageUrl,
-      breadcrumbs: seo.breadcrumbs,
-      breadcrumbSchemaId: "catalog-breadcrumb-schema",
+      schema: { id: "catalog-breadcrumb-schema", data: getBreadcrumbSchema(seo.breadcrumbs) },
     },
     main,
     { catalog },
