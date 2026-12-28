@@ -14,7 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { QueryError } from "@/components/ui/query-error"
 import { ProductCard } from "@/components/catalog/ProductCard"
 import { fetchProductBySlug, peekProductDetail } from "@/lib/catalogData"
-import { getProductBreadcrumbs, productMetaDescription, productPageTitle, splitPresentation, splitUseBlocks } from "@/lib/pageSeo"
+import { PRICE_ON_REQUEST, getProductBreadcrumbs, productMetaDescription, productPageTitle, splitPresentation, splitUseBlocks } from "@/lib/pageSeo"
 import { getWhatsAppProductUrl } from "@/lib/contact"
 import { trackWhatsAppClick } from "@/lib/whatsappTracking"
 import { useAsync } from "@/hooks/useAsync"
@@ -210,7 +210,7 @@ export default function ProductDetailPage() {
   // crawl produced a canonical-less shell. The slug is known immediately;
   // nothing here needs to wait for data.
   const slugCanonical = `https://labmaremi.com/producto/${slug ?? ""}`
-  const slugTitle = productPageTitle(titleFromSlug(slug))
+  const slugTitle = productPageTitle(titleFromSlug(slug), slug)
 
   if (loading) {
     return (
@@ -279,7 +279,7 @@ export default function ProductDetailPage() {
   const Icon = getCategoryIcon(product.categoryId)
   const code = product.code
 
-  const productTitle = productPageTitle(product.name)
+  const productTitle = productPageTitle(product.name, product.slug)
   const productDesc = productMetaDescription(product.description)
   const canonicalUrl = `https://labmaremi.com/producto/${product.slug}`
   const imageUrl = product.imageUrl ? (product.imageUrl.startsWith("http") ? product.imageUrl : `https://labmaremi.com${product.imageUrl}`) : undefined
@@ -289,6 +289,7 @@ export default function ProductDetailPage() {
     // coverage is the same for every product and sits as a note under the
     // table. Both left it to keep the spec sheet within the first screen.
     { label: "Presentación", value: product.presentation, mono: false, isPresentation: true },
+    { label: "Precio", value: PRICE_ON_REQUEST, mono: false },
     { label: "Uso recomendado", value: product.recommendedUse, mono: false, rich: true },
   ]
 
