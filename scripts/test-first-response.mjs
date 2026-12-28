@@ -1,9 +1,9 @@
 /**
- * test-first-response.mjs — proof: product and category pages arrive with their content
+ * test-first-response.mjs — proof: every public page arrives with its content
  *
- * Reads every product and category URL from the sitemap and checks the raw HTML,
+ * Reads every URL from the sitemap and checks the raw HTML,
  * without running JavaScript: its own title, description, canonical, one <h1>,
- * and the embedded data React starts from. Also checks that invented products
+ * and, for products and categories, the embedded data React starts from. Also checks that invented products
  * answer 404 and that link-preview bots get the same page as everyone else.
  *
  * READ-ONLY. Needs no credentials.
@@ -28,8 +28,7 @@ const fail = (path, why) => failures.push(`${path} — ${why}`)
 const sitemap = await (await get("/sitemap.xml")).text()
 const paths = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)]
   .map((m) => m[1].replace(DOMAIN, ""))
-  .filter((p) => p.startsWith("/producto/") || p.startsWith("/catalogo"))
-if (paths.length < 100) fail("/sitemap.xml", `only ${paths.length} product and category URLs`)
+if (paths.length < 100) fail("/sitemap.xml", `only ${paths.length} URLs`)
 
 const titles = new Map()
 
@@ -45,15 +44,17 @@ async function check(path) {
   if (!first(html, /<meta name="description" content="([^"]+)"/)) fail(path, "no description")
   const canonical = decode(first(html, /<link rel="canonical" href="([^"]*)"/))
   if (canonical !== DOMAIN + path) fail(path, `canonical is "${canonical}"`)
-  const headings = [...html.matchAll(/<h1[^>]*>([^<]*)<\/h1>/g)]
-  if (headings.length !== 1 || !headings[0][1].trim()) fail(path, `${headings.length} <h1> elements`)
+  const headings = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => decode(m[1].replace(/<[^>]*>/g, "")).trim())
+  if (headings.length !== 1 || !headings[0]) fail(path, `${headings.length} <h1> elements`)
+
+  if (!path.startsWith("/producto/") && !path.startsWith("/catalogo")) return
 
   try {
     const data = JSON.parse(first(html, /id="page-data">([\s\S]*?)<\/script>/))
     if (path.startsWith("/producto/")) {
       const { product } = data.detail
       if (path !== `/producto/${product.slug}`) fail(path, `data is for ${product.slug}`)
-      if (decode(headings[0]?.[1] ?? "") !== product.name) fail(path, "heading is not the product name")
+      if (headings[0] !== product.name.trim()) fail(path, "heading is not the product name")
       if (!decode(html).includes(product.description)) fail(path, "description text missing")
     } else if (!data.catalog.products.length) fail(path, "no products in data")
   } catch (error) {
@@ -73,6 +74,11 @@ await Promise.all(
 for (const path of ["/producto/este-producto-no-existe", "/producto/tarrinas-desechables/otra", "/producto/%3Cscript%3E"]) {
   const { status } = await get(path)
   if (status !== 404) fail(path, `expected 404, got ${status}`)
+}
+
+for (const path of ["/", "/app.html"]) {
+  const html = await (await get(path)).text()
+  if (!html.includes("data-prerendered")) fail(path, "home content missing")
 }
 
 const [visitor, bot] = await Promise.all(
