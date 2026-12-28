@@ -58,11 +58,14 @@ export default function GlassmorphismTrustHero() {
           {/* No fade classes here: the h1 is the LCP element and must paint
               immediately. The cascade around it (tagline, CTAs, marquee)
               keeps the entrance choreography. */}
-          <div className="flex flex-col items-center gap-2 sm:flex-row sm:items-center sm:gap-4">
-            <h1 className="text-[min(9.4vw,2.25rem)] font-display font-bold leading-none text-[#0066cc] sm:text-6xl lg:text-7xl xl:text-8xl tracking-tight break-words">
+          <h1 className="flex flex-col items-center gap-2 font-display font-bold sm:gap-4">
+            <span className="text-[min(9.4vw,2.25rem)] leading-none text-[#0066cc] sm:text-6xl lg:text-7xl xl:text-8xl tracking-tight break-words">
               LABMAREMI
-            </h1>
-          </div>
+            </span>{" "}
+            <span className="max-w-[60vw] text-[min(3.8vw,1rem)] font-semibold leading-snug text-foreground sm:max-w-md sm:text-xl">
+              Productos de limpieza e higiene para empresas en Quito
+            </span>
+          </h1>
 
           <div className="labmaremi-hero-fade-in labmaremi-hero-delay-400 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-3">
             <InteractiveHoverLink
