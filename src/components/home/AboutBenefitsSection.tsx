@@ -206,7 +206,7 @@ export function AboutBenefitsSection() {
       spreading cards pass straight through the benefit, so it waits. */
   const [entered, setEntered] = useState(false)
   const [mobileRing, setMobileRing] = useState(MOBILE_FALLBACK)
-  const desktop = useSyncExternalStore(subscribeDesktop, readDesktop)
+  const desktop = useSyncExternalStore(subscribeDesktop, readDesktop, () => false)
 
   useEffect(() => {
     const track = trackRef.current
