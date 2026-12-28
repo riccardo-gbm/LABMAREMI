@@ -35,8 +35,11 @@ import {
  * state. An outage must never turn real products into 404s.
  */
 
-/** Built by `vite build`; bundled with this function via includeFiles in vercel.json. */
-const SHELL_PATH = path.join(process.cwd(), "dist", "index.html")
+/**
+ * The page with no content of its own, written by scripts/prerender.mjs (index.html
+ * is the home page). Bundled with this function via includeFiles in vercel.json.
+ */
+const SHELL_PATH = path.join(process.cwd(), "dist", "app.html")
 const SUPABASE_TIMEOUT_MS = 4000
 
 /**
