@@ -31,13 +31,24 @@ import { HeroSection } from "@/components/hero/HeroSection"
 import { AboutBenefitsSection } from "@/components/home/AboutBenefitsSection"
 import { Skeleton } from "@/components/ui/skeleton"
 import { QueryError } from "@/components/ui/query-error"
-import { fetchBusinessTypes, fetchCategories } from "@/lib/catalogData"
+import {
+  fetchBusinessTypes,
+  fetchCategories,
+  type CatalogBusinessType,
+  type CatalogCategory,
+} from "@/lib/catalogData"
 import { useAsync } from "@/hooks/useAsync"
 import { SeoHead } from "@/components/common/SeoHead"
+import { STATIC_PAGES } from "@/lib/pageSeo"
 import { JsonLd } from "@/components/common/JsonLd"
 import { getLocalBusinessSchema } from "@/lib/schemaData"
 
-function fetchHomeData() {
+export interface HomeData {
+  categories: CatalogCategory[]
+  businessTypes: CatalogBusinessType[]
+}
+
+function fetchHomeData(): Promise<HomeData> {
   // Categories only — the full catalog fetch pulled ~138 product rows onto the
   // landing route's critical path just to discard them.
   return Promise.all([fetchCategories(), fetchBusinessTypes()]).then(
@@ -48,17 +59,18 @@ function fetchHomeData() {
   )
 }
 
-export default function HomePage() {
+/** `initialData` is only passed by src/prerender.tsx, which can't wait on a fetch. */
+export default function HomePage({ initialData }: { initialData?: HomeData }) {
   // The hero and every static band render immediately; only the two
   // data-driven grids below wait on this.
-  const { data, loading, error, retry } = useAsync(fetchHomeData)
+  const { data, loading, error, retry } = useAsync(fetchHomeData, undefined, () => initialData ?? null)
 
   return (
     <>
       <SeoHead
-        title="LABMAREMI ECUADOR | Distribuidor de Limpieza, Desinfección e Higiene en Quito"
-        description="Distribuidor B2B de productos de limpieza, desinfección, protección e higiene industrial para empresas en Quito y Pichincha. Entregas inmediatas y cotización directa."
-        canonicalUrl="https://labmaremi.com/"
+        title={STATIC_PAGES.home.title}
+        description={STATIC_PAGES.home.description}
+        canonicalUrl={`https://labmaremi.com${STATIC_PAGES.home.path}`}
       />
       <JsonLd data={getLocalBusinessSchema()} id="home-localbusiness-schema" />
       <HeroSection />
