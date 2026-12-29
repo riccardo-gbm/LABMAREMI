@@ -1,11 +1,10 @@
 import {
-  BadgeCheck,
   Camera,
   Handshake,
-  MapPin,
   Rocket,
   ShieldCheck,
   Store,
+  TrendingUp,
   Truck,
   UserRound,
   Users,
@@ -69,28 +68,22 @@ interface ValueItem {
 
 const values: ValueItem[] = [
   {
-    title: "Confianza",
+    title: "Integridad Empresarial",
     description:
-      "Cumplimos lo que prometemos, en cada entrega, pago, producto y en cada plazo acordado.",
+      "Actuamos con claridad y responsabilidad en todas nuestras acciones comerciales. La interacción con nuestros clientes y proveedores cumple con las normativas para con el Estado y aporta bienestar y progreso a la comunidad.",
     icon: ShieldCheck,
   },
   {
-    title: "Calidad",
+    title: "Servicio al Cliente",
     description:
-      "Ofrecemos productos que cumplen los más altos estándares de higiene.",
-    icon: BadgeCheck,
-  },
-  {
-    title: "Compromiso",
-    description:
-      "Acompañamos a cada cliente como si su negocio fuera el nuestro, ofrecemos lo que necesita y cuando lo necesita.",
+      "Tenemos la capacidad de respuesta a los requerimientos y necesidades del mercado, con una actitud proactiva de atención al cliente, asesorando y acompañando al comprador, generando una experiencia satisfactoria y rápida.",
     icon: Handshake,
   },
   {
-    title: "Cercanía",
+    title: "Competitividad",
     description:
-      "Atendemos de forma directa y personal a los negocios de Quito y Ecuador.",
-    icon: MapPin,
+      "Somos conscientes de la eficiencia y agilidad que se necesita para cumplir con la oportunidad que nos han dado nuestros clientes para servirles con productos óptimos, oportunos y reconocidos en el mercado, fomentando siempre nuevas estrategias innovadoras que nos permiten estar vigentes.",
+    icon: TrendingUp,
   },
 ]
 
@@ -146,15 +139,19 @@ export default function AboutPage() {
       <Section className="border-t">
         <Reveal className="grid gap-8 lg:grid-cols-[3fr_2fr] lg:items-center">
           <div>
+            <Eyebrow>Quiénes somos</Eyebrow>
             <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl">
               Un proveedor de limpieza confiable para su negocio
             </h2>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-              LABMAREMI nació en 2021 para responder a la necesidad de un proveedor confiable de insumos de limpieza,
-              desinfección e higiene para pequeños y medianos negocios. Cinco
-              años después, seguimos siendo una empresa
-              con los mismos valores, ahora con un equipo que comparte el mismo compromiso con
-              el que empezamos.
+              LABMAREMI ECUADOR CIA. LTDA. es una empresa dedicada a la comercialización
+              de productos de alta calidad para la limpieza, desinfección e higiene, así
+              como de productos complementarios como equipo de protección personal y
+              plásticos.
+            </p>
+            <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+              Contamos con un recurso humano comprometido con la eficacia que demanda el
+              mercado y un sentido de servicio con una atención personalizada.
             </p>
           </div>
           <MediaFrame
@@ -180,10 +177,9 @@ export default function AboutPage() {
                 Misión
               </p>
               <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-                Proveer a las empresas de Quito y Ecuador productos de limpieza,
-                desinfección e higiene de calidad, con un servicio confiable y
-                oportuno que les permita mantener los más altos estándares de
-                higiene para sus clientes y colaboradores.
+                Brindar al comercio e industria nuestros productos a través de la
+                atención, proporcionando comodidad y creando una relación sostenible
+                entre los clientes y nuestro servicio.
               </p>
             </Card>
           </RevealItem>
@@ -193,20 +189,21 @@ export default function AboutPage() {
                 Visión
               </p>
               <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-                Ser el distribuidor de productos de limpieza e higiene de mayor
-                confianza para las empresas ecuatorianas, reconocido por nuestra
-                calidad, cercanía y compromiso con cada cliente.
+                Ser una empresa eficaz, dinámica y rentable, reconocida por su
+                compromiso con la excelencia, que llega a las necesidades de nuestros
+                clientes a través del esfuerzo y diligencia de todo el personal y
+                socios estratégicos.
               </p>
             </Card>
           </RevealItem>
         </RevealGroup>
 
         <Reveal className="mt-10" delay={0.05}>
-          <p className="mt-10 max-w-2xl font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-            Nuestros valores
-          </p>
+          <h2 className="mt-10 max-w-2xl font-display text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+            Valores estratégicos
+          </h2>
         </Reveal>
-        <RevealGroup className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <RevealGroup className="mt-10 grid gap-4 md:grid-cols-3">
           {values.map((value) => (
             <RevealItem key={value.title}>
               <Card className="h-full p-5">
